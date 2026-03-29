@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25fee1b68ede3445aa546ee5fb5338e, type: 3}
+  m_Name: AdminSettings
+  m_EditorClassIdentifier: Assembly-CSharp::AdminSettings
+  maxPlayersPerRace: 4
+  matchmakingWaitSeconds: 30
+  minPlayersToStart: 2
+  boatFoulPenaltySeconds: 5
+  buoyHitPenaltySeconds: 3
+  globalSailMaxAngle: 85
+  globalSailMinAngle: 5
+  jibOffsetMaxAllowed: 15
+  aiOpponentsEnabled: 1
+  defaultAIDifficulty: 1
+  beginnerWinPoints: 1
+  intermediateWinPoints: 2
+  advancedWinPoints: 3
+  participationPoints: 0
+  firstPlacePrize: 500
+  secondPlacePrize: 200
+  thirdPlacePrize: 100
+  finishPrize: 25
+  startCountdownSeconds: 60
+  serverType: 0
+  photonAppId: 

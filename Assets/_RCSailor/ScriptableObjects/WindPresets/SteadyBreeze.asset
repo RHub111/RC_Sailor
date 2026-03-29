@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b45f86097427c247911f451ba6b4902, type: 3}
+  m_Name: SteadyBreeze
+  m_EditorClassIdentifier: Assembly-CSharp::WindSettings
+  presetName: Steady Breeze
+  windSpeedKnots: 10
+  windDirectionDegrees: 270
+  enableWindShifts: 0
+  maxShiftDegrees: 15
+  shiftIntervalSeconds: 30
+  shiftTransitionSeconds: 5
+  enablePressureVariations: 0
+  maxPressureVariationKnots: 3
+  pressurePatchRadius: 20
+  enableGusts: 0
+  gustSpeedKnots: 5
+  gustDurationSeconds: 4
+  gustIntervalSeconds: 20
+  enableWeatherChanges: 0
+  weatherChangeType: 0
+  weatherTransitionDuration: 180
+  enableTidalCurrent: 0
+  currentSpeedKnots: 1
+  currentDirectionDegrees: 90

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff069db21904a9541aecdb93249bfef1, type: 3}
+  m_Name: J24_Definition
+  m_EditorClassIdentifier: Assembly-CSharp::BoatDefinition
+  boatName: J/24
+  boatIcon: {fileID: 0}
+  boatPrefab: {fileID: 0}
+  mainSailMaxAngle: 85
+  mainSailMinAngle: 5
+  jibOffsetAngle: 8
+  sailTrimSpeed: 40
+  maxSpeedKnots: 7.5
+  accelerationRate: 0.8
+  dragCoefficient: 0.15
+  turnRate: 45
+  tackMomentumRetention: 0.6
+  gybeMomentumRetention: 0.75
+  maxHeelAngle: 22
+  heelResponseRate: 1.5
+  foulDetectionRadius: 2.5
+  buoyHitRadius: 1.5

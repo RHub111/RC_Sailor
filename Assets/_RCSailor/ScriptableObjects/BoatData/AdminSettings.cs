@@ -9,11 +9,13 @@ public class AdminSettings : ScriptableObject
 {
     [Header("Race Setup")]
     [Tooltip("Maximum players allowed in a single race")]
-    [Range(2, 4)] public int maxPlayersPerRace = 4;
+    [Range(2, 20)] public int maxPlayersPerRace = 20;
     [Tooltip("Seconds to wait for full lobby before starting with fewer players")]
     [Range(5f, 120f)] public float matchmakingWaitSeconds = 30f;
     [Tooltip("Minimum players needed to start a race")]
-    [Range(2, 4)] public int minPlayersToStart = 2;
+    [Range(2, 20)] public int minPlayersToStart = 2;
+    [Tooltip("Race countdown duration in seconds after min players reached")]
+    [Range(10f, 60f)] public float raceCountdownSeconds = 30f;
 
     [Header("Penalties")]
     [Tooltip("Penalty duration (seconds) for boat-on-boat foul")]
@@ -28,6 +30,11 @@ public class AdminSettings : ScriptableObject
     [Range(0f, 30f)] public float globalSailMinAngle = 5f;
     [Tooltip("Offset of jib vs main when trimming in (degrees). User can adjust within this limit.")]
     [Range(0f, 20f)] public float jibOffsetMaxAllowed = 15f;
+
+    // ── Rudder Drag ──────────────────────────────────────────────────────────
+    [Header("Rudder Effect")]
+    [Tooltip("Speed penalty multiplier when rudder is fully deflected (0 = no drag, 1 = maximum drag). A boat sailing straight beats one constantly steering.")]
+    [Range(0f, 1f)] public float rudderDragStrength = 0.15f;
 
     // ── Heel & Over-Heel ────────────────────────────────────────────────────
     [Header("Heel Physics")]
@@ -135,7 +142,39 @@ public class AdminSettings : ScriptableObject
 
     [Header("Server")]
     public ServerType serverType = ServerType.PhotonFusion;
-    public string photonAppId = "";
+    public string photonAppId = "13455bfb-baec-40e2-a66a-79d4992ca414";
+
+    // ── Batch 3: Multiplayer & Racing Rules ──────────────────────────────────
+
+    [Header("Boat Visibility")]
+    [Tooltip("Distance at which other boats become fully visible")]
+    [Range(20f, 200f)] public float boatVisibilityRange = 100f;
+    [Tooltip("Distance at which ghost effect starts (beyond full visibility)")]
+    [Range(50f, 300f)] public float boatGhostRange = 150f;
+
+    [Header("Collision Physics")]
+    [Tooltip("Bounce intensity on boat-to-boat collision (0 = no bounce, 1 = full bounce)")]
+    [Range(0f, 1f)] public float bounceIntensity = 0.5f;
+
+    [Header("Rule Enforcement Mode per Difficulty")]
+    [Tooltip("Beginner: Auto, Protest, or Both")]
+    public RuleEnforcementMode beginnerRuleMode = RuleEnforcementMode.Auto;
+    [Tooltip("Intermediate: Auto, Protest, or Both")]
+    public RuleEnforcementMode intermediateRuleMode = RuleEnforcementMode.Both;
+    [Tooltip("Advanced: Auto, Protest, or Both")]
+    public RuleEnforcementMode advancedRuleMode = RuleEnforcementMode.Protest;
+
+    [Header("Penalty Execution per Difficulty")]
+    [Tooltip("Beginner: Is the 360 penalty turn executed automatically?")]
+    public bool beginnerAutoPenaltyTurn = true;
+    [Tooltip("Intermediate: Is the 360 penalty turn executed automatically?")]
+    public bool intermediateAutoPenaltyTurn = true;
+    [Tooltip("Advanced: Is the 360 penalty turn executed automatically?")]
+    public bool advancedAutoPenaltyTurn = false;
+
+    [Header("Disconnect Policy")]
+    [Tooltip("Seconds to wait before marking a disconnected player as DNF")]
+    [Range(5f, 120f)] public float disconnectDNFDelaySeconds = 30f;
 }
 
 public enum AIDifficulty
@@ -150,4 +189,11 @@ public enum ServerType
     PhotonFusion,
     UnityRelay,
     Custom
+}
+
+public enum RuleEnforcementMode
+{
+    Auto,
+    Protest,
+    Both
 }

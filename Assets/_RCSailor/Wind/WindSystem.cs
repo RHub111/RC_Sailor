@@ -50,19 +50,16 @@ public class WindSystem : MonoBehaviour
         _currentSpeed = _baseSpeed;
         _alternationTimer = 0f;
 
-        // Start routines based on difficulty
+        // Start all enabled routines — difficulty filtering is handled by the visual renderer
         StartCoroutine(WindAlternationRoutine());
 
-        var ps = PlayerSettings.Instance;
-        DifficultyLevel diff = ps != null ? ps.difficulty : DifficultyLevel.Beginner;
-
-        if (DifficultyConfig.GustsEnabled(diff) && settings.enableGusts)
+        if (settings.enableGusts)
             StartCoroutine(GustSpawnRoutine());
 
-        if (DifficultyConfig.PressureVariationsEnabled(diff) && settings.enablePressureVariations)
+        if (settings.enablePressureVariations)
             StartCoroutine(PressureVariationRoutine());
 
-        if (DifficultyConfig.WeatherChangesEnabled(diff) && settings.enableWeatherChanges)
+        if (settings.enableWeatherChanges)
             StartCoroutine(WeatherRoutine());
     }
 
@@ -113,6 +110,9 @@ public class WindSystem : MonoBehaviour
 
     IEnumerator GustSpawnRoutine()
     {
+        // Spawn one immediately so player can see it
+        SpawnGustPatch();
+
         while (true)
         {
             float interval = settings.gustIntervalSeconds + Random.Range(-5f, 5f);
@@ -335,6 +335,30 @@ public class WindSystem : MonoBehaviour
     public bool IsStormActive => _stormActive;
     public List<GustPatch> ActiveGustPatches => _gustPatches;
     public List<PressureZone> ActivePressureZones => _pressureZones;
+
+    // ── Network Sync API (called by NetworkedWindSync on clients) ─────────
+
+    /// <summary>Override base wind state from network data (client-side).</summary>
+    public void SetNetworkState(float direction, float speed, bool stormActive)
+    {
+        _currentDirection = direction;
+        _currentSpeed = speed;
+        _stormActive = stormActive;
+    }
+
+    /// <summary>Replace gust patches with network-synced data (client-side).</summary>
+    public void SetNetworkGustPatches(List<GustPatch> patches)
+    {
+        _gustPatches.Clear();
+        _gustPatches.AddRange(patches);
+    }
+
+    /// <summary>Replace pressure zones with network-synced data (client-side).</summary>
+    public void SetNetworkPressureZones(List<PressureZone> zones)
+    {
+        _pressureZones.Clear();
+        _pressureZones.AddRange(zones);
+    }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 

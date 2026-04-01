@@ -31,6 +31,8 @@ crashlytics-build.properties
 *.aab
 *.unitypackage
 *.app
+/2nd Player Build/
+/RCSailor/
 
 # Plastic SCM
 *.private.0

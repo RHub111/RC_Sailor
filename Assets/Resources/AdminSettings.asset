@@ -12,14 +12,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e25fee1b68ede3445aa546ee5fb5338e, type: 3}
   m_Name: AdminSettings
   m_EditorClassIdentifier: Assembly-CSharp::AdminSettings
-  maxPlayersPerRace: 4
+  maxPlayersPerRace: 20
   matchmakingWaitSeconds: 30
   minPlayersToStart: 2
+  raceCountdownSeconds: 30
   boatFoulPenaltySeconds: 5
   buoyHitPenaltySeconds: 3
   globalSailMaxAngle: 85
   globalSailMinAngle: 5
   jibOffsetMaxAllowed: 15
+  overHeelThresholdDegrees: 18
+  overHeelSpeedPenalty: 0.4
+  overHeelPenaltyCurve: 2
+  perfectTackMomentum: 0.85
+  badTackMomentum: 0.35
+  tackDurationSeconds: 1.5
+  perfectGybeMomentum: 0.9
+  badGybeMomentum: 0.4
+  gybeDurationSeconds: 0.8
+  windSpeedTackEffect: 0.5
+  windAlternationPercent: 10
+  windAlternationCycleSeconds: 60
+  windSpeedFloorKnots: 3
+  windSpeedCeilingKnots: 25
+  defaultGustPatchDarkness: 0.5
+  gustDriftSpeed: 3
+  gustVisibilityRange: 100
+  beginnerTrimForgiveness: 0.8
+  intermediateTrimForgiveness: 0.5
+  advancedTrimForgiveness: 0.15
+  tidalCurrentSpeedKnots: 1
+  tidalCurrentDirectionDegrees: 90
+  shoreCurrentMultiplier: 1.8
+  stormIntensity: 0.6
+  buildingBreezeMaxMultiplier: 2
+  dyingWindMinFraction: 0.3
   aiOpponentsEnabled: 1
   defaultAIDifficulty: 1
   beginnerWinPoints: 1
@@ -32,4 +59,14 @@ MonoBehaviour:
   finishPrize: 25
   startCountdownSeconds: 60
   serverType: 0
-  photonAppId: 
+  photonAppId: 13455bfb-baec-40e2-a66a-79d4992ca414
+  boatVisibilityRange: 100
+  boatGhostRange: 150
+  bounceIntensity: 0.5
+  beginnerRuleMode: 0
+  intermediateRuleMode: 2
+  advancedRuleMode: 1
+  beginnerAutoPenaltyTurn: 1
+  intermediateAutoPenaltyTurn: 1
+  advancedAutoPenaltyTurn: 0
+  disconnectDNFDelaySeconds: 30

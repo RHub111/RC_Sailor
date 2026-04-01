@@ -62,6 +62,26 @@ public static class RCSailorSceneFixer
             fixes++;
         }
 
+        // ── Add WindVisualRenderer to WindSystem if missing ────────────────
+        var windSystem = Object.FindFirstObjectByType<WindSystem>();
+        if (windSystem != null && windSystem.GetComponent<WindVisualRenderer>() == null)
+        {
+            windSystem.gameObject.AddComponent<WindVisualRenderer>();
+            EditorUtility.SetDirty(windSystem.gameObject);
+            Debug.Log("[RC Sailor] Added WindVisualRenderer to WindSystem.");
+            fixes++;
+        }
+
+        // ── Set hasCrossedStartLine true for testing ──────────────────────
+        var boatCtrl = Object.FindFirstObjectByType<BoatController>();
+        if (boatCtrl != null)
+        {
+            boatCtrl.hasCrossedStartLine = true;
+            EditorUtility.SetDirty(boatCtrl);
+            Debug.Log("[RC Sailor] Set hasCrossedStartLine = true for testing.");
+            fixes++;
+        }
+
         // ── Fix camera mode to ThirdPerson ─────────────────────────────────
         var cam = Object.FindFirstObjectByType<RaceCameraController>();
         if (cam != null && cam.currentMode == RaceCameraController.CameraMode.TopDown)

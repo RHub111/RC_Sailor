@@ -39,6 +39,7 @@ public static class RCSailorSetup
         // ── Wind System ───────────────────────────────────────────────────────
         GameObject windGO = new GameObject("Wind System");
         windGO.AddComponent<WindSystem>();
+        windGO.AddComponent<WindVisualRenderer>();
 
         // ── Race Manager ──────────────────────────────────────────────────────
         GameObject raceGO = new GameObject("Race Manager");

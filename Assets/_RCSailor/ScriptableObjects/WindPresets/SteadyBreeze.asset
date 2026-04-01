@@ -16,18 +16,18 @@ MonoBehaviour:
   windSpeedKnots: 10
   windDirectionDegrees: 270
   enableWindShifts: 0
-  maxShiftDegrees: 15
-  shiftIntervalSeconds: 30
+  maxShiftDegrees: 45
+  shiftIntervalSeconds: 15
   shiftTransitionSeconds: 5
   enablePressureVariations: 0
   maxPressureVariationKnots: 3
   pressurePatchRadius: 20
   enableGusts: 0
-  gustSpeedKnots: 5
-  gustDurationSeconds: 4
-  gustIntervalSeconds: 20
-  enableWeatherChanges: 0
-  weatherChangeType: 0
+  gustSpeedKnots: 9.1
+  gustDurationSeconds: 8
+  gustIntervalSeconds: 8
+  enableWeatherChanges: 1
+  weatherChangeType: 2
   weatherTransitionDuration: 180
   enableTidalCurrent: 0
   currentSpeedKnots: 1

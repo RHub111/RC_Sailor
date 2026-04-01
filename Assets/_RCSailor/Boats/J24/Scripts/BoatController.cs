@@ -26,11 +26,18 @@ public class BoatController : MonoBehaviour
     [HideInInspector] public float heading;
     [HideInInspector] public bool isTacking;
     [HideInInspector] public bool isGybing;
+    [HideInInspector] public bool hasCrossedStartLine;
+
+    // Network input (set by NetworkedBoat when in multiplayer)
+    [HideInInspector] public bool useNetworkInput;
+    [HideInInspector] public float networkSteerInput;
+    [HideInInspector] public float networkTrimInput;
 
     // Internal
     private float _momentum;
     private float _maneuverTimer;
     private float _preManeuverSpeed;
+    private float _currentSteerAmount; // 0-1 absolute rudder deflection this frame
     private WindSystem _windSystem;
     private AdminSettings _adminSettings;
 
@@ -43,7 +50,13 @@ public class BoatController : MonoBehaviour
 
         if (_windSystem == null) Debug.LogWarning("[BoatController] WindSystem not found!");
         if (_adminSettings == null) Debug.LogWarning("[BoatController] AdminSettings not found in Resources!");
-        if (boatDef == null) Debug.LogWarning("[BoatController] BoatDefinition not assigned!");
+
+        // Create default BoatDefinition if none assigned (e.g. network-spawned boats)
+        if (boatDef == null)
+        {
+            boatDef = ScriptableObject.CreateInstance<BoatDefinition>();
+            Debug.Log("[BoatController] Using default J/24 boat definition.");
+        }
 
         heading = transform.eulerAngles.y;
         currentSailAngle = GetSailMaxAngle();
@@ -52,6 +65,10 @@ public class BoatController : MonoBehaviour
 
     void Update()
     {
+        // Retry finding WindSystem if not found at Start (network-spawned boats)
+        if (_windSystem == null)
+            _windSystem = FindFirstObjectByType<WindSystem>();
+
         if (isPenalized)
         {
             HandlePenalty();
@@ -103,20 +120,37 @@ public class BoatController : MonoBehaviour
 
     void HandleSteering()
     {
-        // Keyboard A/D always works
-        float steerInput = GetKeyboardSteerInput();
+        float steerInput;
 
-        // Mouse steering adds on top if enabled
-        if (UseMouseSteering())
+        if (useNetworkInput)
         {
-            steerInput += GetMouseSteerInput();
+            // Multiplayer: input comes from NetworkedBoat
+            steerInput = networkSteerInput;
+        }
+        else
+        {
+            // Singleplayer: read local input
+            steerInput = GetKeyboardSteerInput();
+            if (UseMouseSteering())
+            {
+                steerInput += GetMouseSteerInput();
+            }
+            steerInput += GetGamepadSteerInput();
             steerInput = Mathf.Clamp(steerInput, -1f, 1f);
         }
+
+        // Track rudder deflection for drag calculation
+        _currentSteerAmount = Mathf.Abs(steerInput);
 
         if (steerInput != 0f)
         {
             float turnRate = boatDef != null ? boatDef.turnRate : 45f;
-            float turnAmount = turnRate * steerInput * Time.deltaTime;
+
+            // Rudder only works with water flow — turn rate scales with speed
+            float maxSpeed = boatDef != null ? boatDef.maxSpeedKnots : 7.5f;
+            float speedFraction = Mathf.Clamp01(currentSpeedKnots / maxSpeed);
+            float steeringEffectiveness = speedFraction; // linear: 25% speed = 25% turning, 50% speed = 50% turning
+            float turnAmount = turnRate * steerInput * steeringEffectiveness * Time.deltaTime;
 
             float windDir = GetWindDirection();
             float oldAngleToWind = Mathf.DeltaAngle(heading, windDir);
@@ -225,23 +259,31 @@ public class BoatController : MonoBehaviour
 
     void HandleSailTrim()
     {
-        float trimInput = 0f;
+        float trimInput;
 
-        // Keyboard: W = ease out, S = trim in (always available)
-        var kb = Keyboard.current;
-        if (kb != null)
+        if (useNetworkInput)
         {
-            if (kb.wKey.isPressed) trimInput += 1f;
-            if (kb.sKey.isPressed) trimInput -= 1f;
+            trimInput = networkTrimInput;
         }
-
-        // Mouse scroll wheel: up = ease out, down = trim in (always available, fast)
-        var mouse = Mouse.current;
-        if (mouse != null)
+        else
         {
-            float scrollY = mouse.scroll.ReadValue().y;
-            if (scrollY > 0.5f) trimInput += 5f;
-            else if (scrollY < -0.5f) trimInput -= 5f;
+            trimInput = 0f;
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.wKey.isPressed) trimInput += 1f;
+                if (kb.sKey.isPressed) trimInput -= 1f;
+            }
+
+            var mouse = Mouse.current;
+            if (mouse != null)
+            {
+                float scrollY = mouse.scroll.ReadValue().y;
+                if (scrollY > 0.5f) trimInput += 5f;
+                else if (scrollY < -0.5f) trimInput -= 5f;
+            }
+
+            trimInput += GetGamepadTrimInput();
         }
 
         float sailMin = GetSailMinAngle();
@@ -297,15 +339,37 @@ public class BoatController : MonoBehaviour
         float heelPenalty = CalculateOverHeelPenalty();
         targetSpeed *= heelPenalty;
 
-        // If target is basically zero, allow boat to fully stop
+        // Rudder drag — deflected rudder acts as a brake
+        // A boat sailing straight will always beat one constantly steering
+        float rudderDrag = _adminSettings != null ? _adminSettings.rudderDragStrength : 0.15f;
+        float rudderPenalty = 1f - (_currentSteerAmount * rudderDrag);
+        targetSpeed *= rudderPenalty;
+
+        // Boat coasts to a stop gradually (allows tacking through the maneuver)
         float accelRate = boatDef != null ? boatDef.accelerationRate : 0.8f;
-        float decelRate = targetSpeed < 0.1f ? accelRate * 8f : accelRate * 5f; // decelerate faster when stalling
+        float rate;
+        if (targetSpeed * _momentum >= currentSpeedKnots)
+        {
+            // Accelerating — moderate ramp up
+            rate = accelRate * 3f;
+        }
+        else
+        {
+            // Decelerating — slow coast down (like real boat momentum through water)
+            rate = accelRate * 0.8f;
+        }
 
         currentSpeedKnots = Mathf.MoveTowards(
             currentSpeedKnots,
             targetSpeed * _momentum,
-            decelRate * Time.deltaTime
+            rate * Time.deltaTime
         );
+
+        // After crossing the start line, boat never fully stops
+        if (hasCrossedStartLine)
+        {
+            currentSpeedKnots = Mathf.Max(currentSpeedKnots, 0.1f);
+        }
 
         // Recover momentum after maneuver
         _momentum = Mathf.MoveTowards(_momentum, 1f, Time.deltaTime * 0.3f);
@@ -453,6 +517,28 @@ public class BoatController : MonoBehaviour
             isPenalized = false;
             penaltyTimeRemaining = 0f;
         }
+    }
+
+    // ── Gamepad Input ──────────────────────────────────────────────────────
+
+    float GetGamepadSteerInput()
+    {
+        var gamepad = UnityEngine.InputSystem.Gamepad.current;
+        if (gamepad == null) return 0f;
+
+        // Right stick X axis = steering
+        float input = gamepad.rightStick.ReadValue().x;
+        return InvertSteering() ? -input : input;
+    }
+
+    float GetGamepadTrimInput()
+    {
+        var gamepad = UnityEngine.InputSystem.Gamepad.current;
+        if (gamepad == null) return 0f;
+
+        // Left stick Y axis = sail trim (up = trim out, down = trim in)
+        float y = gamepad.leftStick.ReadValue().y;
+        return y; // positive = out, negative = in
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
